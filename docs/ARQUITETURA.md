@@ -1,0 +1,82 @@
+# Arquitetura — inscricoes-weti
+
+## Camadas
+
+```
+web (controllers, DTOs, ErroHandler)
+  └─► servico (regras de negócio)
+        └─► repositorio (Spring Data JPA)
+              └─► dominio (entidades) ─► H2 em memória
+```
+
+## Modelo
+
+```mermaid
+classDiagram
+    class Evento {
+        Long id
+        String nome
+        String local
+        LocalDate dataInicio
+        LocalDate dataFim
+    }
+    class Atividade {
+        Long id
+        String titulo
+        TipoAtividade tipo
+        LocalDateTime inicio
+        LocalDateTime fim
+        int vagas
+    }
+    class Participante {
+        Long id
+        String nome
+        String email
+        String instituicao
+    }
+    class Inscricao {
+        Long id
+        LocalDateTime dataHora
+        StatusInscricao status
+        cancelar()
+    }
+    class TipoAtividade {
+        <<enumeration>>
+        MINICURSO
+        PALESTRA
+        OFICINA
+    }
+    class StatusInscricao {
+        <<enumeration>>
+        CONFIRMADA
+        CANCELADA
+    }
+    Evento "1" <-- "*" Atividade : evento
+    Participante "1" <-- "*" Inscricao : participante
+    Atividade "1" <-- "*" Inscricao : atividade
+```
+
+## Regras de inscrição (`InscricaoService.inscrever`)
+1. Participante e atividade devem existir (404).
+2. O participante não pode ter inscrição confirmada na mesma atividade (422).
+3. Limite de 4 inscrições confirmadas por participante (422).
+4. Não pode haver choque de horário com outra inscrição confirmada (422).
+5. A atividade precisa ter vaga (422).
+6. Carga horária: minicurso = duração; palestra = 1h; oficina = duração × 1,5.
+
+> Comportamento observado na versão inicial: as regras 4 e 5 têm falhas conhecidas
+> (ver roteiro 02).
+
+## Endpoints
+
+| Método | Caminho | Sucesso | Erros |
+|---|---|---|---|
+| GET | `/api/eventos` | 200 | — |
+| GET | `/api/eventos/{id}/atividades` | 200 (com `vagasRestantes`) | — |
+| POST | `/api/participantes` | 201 | 400 validação, 422 e-mail repetido |
+| GET | `/api/participantes/{id}` | 200 | 404 |
+| GET | `/api/participantes/{id}/inscricoes` | 200 | 404 |
+| POST | `/api/inscricoes` | 201 | 400, 404, 422 |
+| DELETE | `/api/inscricoes/{id}` | 204 | 404, 422 já cancelada |
+
+Erros seguem o formato *Problem Details* (RFC 9457), com a mensagem em `detail`.

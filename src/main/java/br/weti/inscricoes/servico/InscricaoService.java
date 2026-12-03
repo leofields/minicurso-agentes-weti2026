@@ -18,6 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Regras de negócio de inscrição de participantes em atividades.
+ */
 @Service
 public class InscricaoService {
 
@@ -33,6 +36,19 @@ public class InscricaoService {
         this.atividadeRepository = atividadeRepository;
     }
 
+    /**
+     * Inscreve um participante em uma atividade, valida as regras de inscrição, simula o envio de
+     * e-mail de confirmação e devolve um resumo da inscrição.
+     *
+     * @param participanteId id do participante
+     * @param atividadeId    id da atividade
+     * @return mapa com {@code id}, {@code participante}, {@code atividade}, {@code status},
+     *         {@code cargaHoraria} e {@code vagasRestantes}
+     * @throws RecursoNaoEncontradoException se o participante ou a atividade não existir
+     * @throws RegraNegocioException         se o participante já estiver inscrito, atingir o limite
+     *                                       de inscrições, tiver choque de horário ou a atividade
+     *                                       estiver lotada
+     */
     @Transactional
     public Map<String, Object> inscrever(Long participanteId, Long atividadeId) {
         Participante p = participanteRepository.findById(participanteId).orElse(null);
@@ -106,6 +122,13 @@ public class InscricaoService {
         return resposta;
     }
 
+    /**
+     * Cancela uma inscrição e simula o envio de e-mail de aviso.
+     *
+     * @param inscricaoId id da inscrição
+     * @throws RecursoNaoEncontradoException se a inscrição não existir
+     * @throws RegraNegocioException         se a inscrição já estiver cancelada
+     */
     @Transactional
     public void cancelar(Long inscricaoId) {
         Inscricao inscricao = inscricaoRepository.findById(inscricaoId)
@@ -118,10 +141,22 @@ public class InscricaoService {
                 + "Sua inscrição em \"" + inscricao.getAtividade().getTitulo() + "\" foi cancelada.");
     }
 
+    /**
+     * Lista todas as inscrições do participante, inclusive as canceladas.
+     *
+     * @param participanteId id do participante
+     * @return inscrições do participante (lista vazia se não houver)
+     */
     public List<Inscricao> listarDoParticipante(Long participanteId) {
         return inscricaoRepository.findByParticipanteId(participanteId);
     }
 
+    /**
+     * Calcula as vagas ainda disponíveis em uma atividade.
+     *
+     * @param a atividade
+     * @return número de vagas menos inscrições confirmadas
+     */
     public int vagasRestantes(Atividade a) {
         return a.getVagas() - inscricaoRepository.findByAtividadeIdAndStatus(a.getId(), StatusInscricao.CONFIRMADA).size();
     }
