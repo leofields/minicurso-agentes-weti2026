@@ -36,7 +36,11 @@ class InscricaoControllerTest {
                         .content("{\"participanteId\": 1, \"atividadeId\": 3}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("CONFIRMADA"))
-                .andExpect(jsonPath("$.atividade").value("Agentes de Codificação"));
+                .andExpect(jsonPath("$.atividade").value("Agentes de Codificação"))
+                .andExpect(jsonPath("$.participante").value("Ana Souza"))
+                .andExpect(jsonPath("$.cargaHoraria").value(4.0))
+                .andExpect(jsonPath("$.vagasRestantes").value(29))
+                .andExpect(jsonPath("$.posicaoNaFila").doesNotExist());
     }
 
     @Test

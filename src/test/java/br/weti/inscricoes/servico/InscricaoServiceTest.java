@@ -14,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,7 +43,7 @@ class InscricaoServiceTest {
         service.inscrever(BRUNO, OFICINA_GIT);
 
         // a partir do roteiro 03, a inscrição excedente vai para a lista de espera
-        assertThat(service.inscrever(CARLA, OFICINA_GIT).get("status")).isEqualTo("LISTA_ESPERA");
+        assertThat(service.inscrever(CARLA, OFICINA_GIT).status()).isEqualTo("LISTA_ESPERA");
         assertThat(service.vagasRestantes(atividades.findById(OFICINA_GIT).orElseThrow())).isZero();
     }
 
@@ -53,9 +51,9 @@ class InscricaoServiceTest {
     void ultimaVagaPodeSerOcupada() {
         service.inscrever(ANA, OFICINA_GIT);
 
-        Map<String, Object> resposta = service.inscrever(BRUNO, OFICINA_GIT);
+        InscricaoResposta resposta = service.inscrever(BRUNO, OFICINA_GIT);
 
-        assertThat(resposta.get("vagasRestantes")).isEqualTo(0);
+        assertThat(resposta.vagasRestantes()).isEqualTo(0);
     }
 
     // --- Bug #2: choque de horário ---
@@ -99,7 +97,7 @@ class InscricaoServiceTest {
     void atividadeCanceladaNaoGeraChoque() {
         long existente = novaAtividade(LocalTime.of(10, 0), LocalTime.of(12, 0));
         long nova = novaAtividade(LocalTime.of(10, 0), LocalTime.of(12, 0));
-        Long inscricao = (Long) service.inscrever(ANA, existente).get("id");
+        Long inscricao = service.inscrever(ANA, existente).id();
         service.cancelar(inscricao);
 
         assertThatCode(() -> service.inscrever(ANA, nova)).doesNotThrowAnyException();
@@ -139,7 +137,7 @@ class InscricaoServiceTest {
 
     @Test
     void naoCancelaInscricaoJaCancelada() {
-        Long inscricao = (Long) service.inscrever(ANA, ABERTURA).get("id");
+        Long inscricao = service.inscrever(ANA, ABERTURA).id();
         service.cancelar(inscricao);
 
         assertThatThrownBy(() -> service.cancelar(inscricao))
@@ -149,18 +147,18 @@ class InscricaoServiceTest {
 
     @Test
     void cancelamentoLiberaVaga() {
-        Long inscricao = (Long) service.inscrever(ANA, OFICINA_GIT).get("id");
+        Long inscricao = service.inscrever(ANA, OFICINA_GIT).id();
         service.inscrever(BRUNO, OFICINA_GIT);
         service.cancelar(inscricao);
 
-        assertThat(service.inscrever(CARLA, OFICINA_GIT).get("status")).isEqualTo("CONFIRMADA");
+        assertThat(service.inscrever(CARLA, OFICINA_GIT).status()).isEqualTo("CONFIRMADA");
     }
 
     @Test
     void cargaHorariaPorTipo() {
-        assertThat(service.inscrever(ANA, AGENTES).get("cargaHoraria")).isEqualTo(4.0);
-        assertThat(service.inscrever(ANA, ABERTURA).get("cargaHoraria")).isEqualTo(1.0);
-        assertThat(service.inscrever(ANA, OFICINA_GIT).get("cargaHoraria")).isEqualTo(4.5);
+        assertThat(service.inscrever(ANA, AGENTES).cargaHoraria()).isEqualTo(4.0);
+        assertThat(service.inscrever(ANA, ABERTURA).cargaHoraria()).isEqualTo(1.0);
+        assertThat(service.inscrever(ANA, OFICINA_GIT).cargaHoraria()).isEqualTo(4.5);
     }
 
     private long novaAtividade(LocalTime inicio, LocalTime fim) {

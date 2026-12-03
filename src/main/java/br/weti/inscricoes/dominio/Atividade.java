@@ -50,4 +50,14 @@ public class Atividade {
     public LocalDateTime getInicio() { return inicio; }
     public LocalDateTime getFim() { return fim; }
     public int getVagas() { return vagas; }
+
+    /** Carga horária desta atividade no certificado, conforme o tipo. */
+    public double cargaHoraria() {
+        return tipo.cargaHoraria(inicio, fim);
+    }
+
+    /** Intervalos semiabertos [inicio, fim): atividades adjacentes não conflitam. */
+    public boolean conflitaCom(Atividade outra) {
+        return inicio.isBefore(outra.fim) && outra.inicio.isBefore(fim);
+    }
 }

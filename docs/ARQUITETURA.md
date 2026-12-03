@@ -57,7 +57,15 @@ classDiagram
     Atividade "1" <-- "*" Inscricao : atividade
 ```
 
-## Regras de inscrição (`InscricaoService.inscrever`)
+## Serviços
+
+- `InscricaoService` — orquestra inscrição, lista de espera e cancelamento.
+- `ValidadorInscricao` — duplicidade, limite por participante e choque de horário.
+- `Notificador` / `NotificadorConsole` — avisos aos participantes (simulados no console).
+- `TipoAtividade.cargaHoraria(...)` — regra de carga horária por tipo.
+- `InscricaoResposta` — DTO de resposta do `POST /api/inscricoes`.
+
+## Regras de inscrição
 1. Participante e atividade devem existir (404).
 2. O participante não pode ter inscrição confirmada ou em espera na mesma atividade (422).
 3. Limite de 4 inscrições confirmadas (a lista de espera não conta) por participante (422).

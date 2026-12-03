@@ -1,5 +1,6 @@
 package br.weti.inscricoes.web;
 
+import br.weti.inscricoes.servico.InscricaoResposta;
 import br.weti.inscricoes.servico.InscricaoService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -11,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/inscricoes")
@@ -26,7 +25,7 @@ public class InscricaoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> inscrever(@Valid @RequestBody NovaInscricao req) {
+    public InscricaoResposta inscrever(@Valid @RequestBody NovaInscricao req) {
         return inscricaoService.inscrever(req.participanteId(), req.atividadeId());
     }
 

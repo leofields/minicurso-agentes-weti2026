@@ -10,8 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -34,11 +32,13 @@ class ListaEsperaTest {
     void regra1_atividadeLotadaColocaNaListaDeEsperaComPosicao() {
         lotarOficina();
 
-        Map<String, Object> carla = service.inscrever(CARLA, OFICINA_GIT);
-        Map<String, Object> diego = service.inscrever(novoParticipante("diego"), OFICINA_GIT);
+        InscricaoResposta carla = service.inscrever(CARLA, OFICINA_GIT);
+        InscricaoResposta diego = service.inscrever(novoParticipante("diego"), OFICINA_GIT);
 
-        assertThat(carla).containsEntry("status", "LISTA_ESPERA").containsEntry("posicaoNaFila", 1);
-        assertThat(diego).containsEntry("status", "LISTA_ESPERA").containsEntry("posicaoNaFila", 2);
+        assertThat(carla.status()).isEqualTo("LISTA_ESPERA");
+        assertThat(carla.posicaoNaFila()).isEqualTo(1);
+        assertThat(diego.status()).isEqualTo("LISTA_ESPERA");
+        assertThat(diego.posicaoNaFila()).isEqualTo(2);
     }
 
     @Test
@@ -72,7 +72,7 @@ class ListaEsperaTest {
         service.inscrever(CARLA, OFICINA_GIT); // espera, 09h–12h
 
         // atividade em outro horário segue normal, e a espera não ocupa o limite de inscrições
-        assertThat(service.inscrever(CARLA, AGENTES).get("status")).isEqualTo("CONFIRMADA");
+        assertThat(service.inscrever(CARLA, AGENTES).status()).isEqualTo("CONFIRMADA");
     }
 
     @Test
@@ -110,7 +110,7 @@ class ListaEsperaTest {
         return inscricoes.findById(inscricaoId).orElseThrow().getStatus();
     }
 
-    private static Long id(Map<String, Object> resposta) {
-        return (Long) resposta.get("id");
+    private static Long id(InscricaoResposta resposta) {
+        return resposta.id();
     }
 }

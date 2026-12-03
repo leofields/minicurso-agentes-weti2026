@@ -11,14 +11,14 @@ H2 em memória, Spring Data JPA.
 ## Estrutura (`src/main/java/br/weti/inscricoes`)
 - `dominio/` — entidades JPA (`Evento`, `Atividade`, `Participante`, `Inscricao`) e enums
 - `repositorio/` — interfaces Spring Data
-- `servico/` — regras de negócio e exceções (`RegraNegocioException` → 422, `RecursoNaoEncontradoException` → 404)
+- `servico/` — regras de negócio (`InscricaoService`, `ValidadorInscricao`, `Notificador`) e exceções (`RegraNegocioException` → 422, `RecursoNaoEncontradoException` → 404)
 - `web/` — controllers REST, DTOs (records) e `ErroHandler`
 - `DadosIniciais` — dados de exemplo carregados a cada inicialização (IDs: atividades 1–5, participantes 1–3)
 
 ## Convenções
 - Código, mensagens de erro e documentação em português.
 - Injeção de dependência por construtor; DTOs como `record`.
-- Testes com JUnit 5; testes de integração com `@SpringBootTest` + `@Transactional` (+ `MockMvc` para a API).
+- Testes com JUnit 5; regras puras de domínio com testes unitários sem Spring; testes de integração com `@SpringBootTest` + `@Transactional` (+ `MockMvc` para a API).
 - Alterações pequenas e focadas; não altere testes existentes para fazê-los passar.
 
 ## Documentação
