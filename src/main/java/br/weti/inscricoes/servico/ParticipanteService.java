@@ -5,6 +5,8 @@ import br.weti.inscricoes.repositorio.ParticipanteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Service
 public class ParticipanteService {
 
@@ -16,10 +18,11 @@ public class ParticipanteService {
 
     @Transactional
     public Participante cadastrar(String nome, String email, String instituicao) {
-        if (repository.findByEmail(email).isPresent()) {
-            throw new RegraNegocioException("Já existe participante com o e-mail " + email);
+        String emailNormalizado = email.trim().toLowerCase(Locale.ROOT);
+        if (repository.findByEmail(emailNormalizado).isPresent()) {
+            throw new RegraNegocioException("Já existe participante com o e-mail " + emailNormalizado);
         }
-        return repository.save(new Participante(nome.trim(), email.trim(), instituicao));
+        return repository.save(new Participante(nome.trim(), emailNormalizado, instituicao));
     }
 
     public Participante buscar(Long id) {

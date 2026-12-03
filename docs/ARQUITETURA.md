@@ -64,8 +64,8 @@ classDiagram
 5. A atividade precisa ter vaga (422).
 6. Carga horária: minicurso = duração; palestra = 1h; oficina = duração × 1,5.
 
-> Comportamento observado na versão inicial: as regras 4 e 5 têm falhas conhecidas
-> (ver roteiro 02).
+Dois intervalos `[inicio, fim)` conflitam quando `a.inicio < b.fim && b.inicio < a.fim`
+(atividades adjacentes não conflitam). E-mails de participantes são armazenados em minúsculas.
 
 ## Endpoints
 

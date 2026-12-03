@@ -78,14 +78,14 @@ public class InscricaoService {
         // conflito de horário
         for (Inscricao i : doParticipante) {
             Atividade outra = i.getAtividade();
-            if (outra.getInicio().isAfter(a.getInicio()) && outra.getFim().isBefore(a.getFim())) {
+            if (outra.getInicio().isBefore(a.getFim()) && a.getInicio().isBefore(outra.getFim())) {
                 throw new RegraNegocioException("Conflito de horário com a atividade " + outra.getTitulo());
             }
         }
 
         // vagas
         int inscritos = inscricaoRepository.findByAtividadeIdAndStatus(a.getId(), StatusInscricao.CONFIRMADA).size();
-        if (inscritos > a.getVagas()) {
+        if (inscritos >= a.getVagas()) {
             throw new RegraNegocioException("Atividade lotada");
         }
 
