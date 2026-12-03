@@ -21,6 +21,11 @@ H2 em memória, Spring Data JPA.
 - Testes com JUnit 5; regras puras de domínio com testes unitários sem Spring; testes de integração com `@SpringBootTest` + `@Transactional` (+ `MockMvc` para a API).
 - Alterações pequenas e focadas; não altere testes existentes para fazê-los passar.
 
+## Comandos e agentes do OpenCode
+- `/revisar [ref]` — revisa o diff (padrão: alterações não commitadas) com o agente `revisor`.
+- `/testar` — roda os testes e explica as falhas.
+- `revisor` — subagente somente leitura (`.opencode/agents/revisor.md`).
+
 ## Documentação
 - `docs/ARQUITETURA.md` — camadas, modelo e endpoints.
 - `roteiros/` e `instrutor/` são material do minicurso, não do sistema: não altere sem pedido explícito.

@@ -88,6 +88,7 @@ Dois intervalos `[inicio, fim)` conflitam quando `a.inicio < b.fim && b.inicio <
 | GET | `/api/participantes/{id}/inscricoes` | 200 | 404 |
 | POST | `/api/inscricoes` | 201 | 400, 404, 422 |
 | DELETE | `/api/inscricoes/{id}` | 204 (promove o 1º da lista de espera) | 404, 422 já cancelada |
+| GET | `/api/relatorios/instituicao?nome=` | 200 (inscrições confirmadas, sem e-mail) | 400 |
 | GET | `/api/atividades/{id}/lista-espera` | 200 (`posicao`, `participanteId`, `nome`, `dataHora`) | 404 |
 
 Erros seguem o formato *Problem Details* (RFC 9457), com a mensagem em `detail`.
