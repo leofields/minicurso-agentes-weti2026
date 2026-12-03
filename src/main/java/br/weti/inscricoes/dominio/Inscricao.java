@@ -31,9 +31,18 @@ public class Inscricao {
     }
 
     public Inscricao(Participante participante, Atividade atividade, LocalDateTime dataHora) {
+        this(participante, atividade, dataHora, StatusInscricao.CONFIRMADA);
+    }
+
+    public Inscricao(Participante participante, Atividade atividade, LocalDateTime dataHora,
+                     StatusInscricao status) {
         this.participante = participante;
         this.atividade = atividade;
         this.dataHora = dataHora;
+        this.status = status;
+    }
+
+    public void confirmar() {
         this.status = StatusInscricao.CONFIRMADA;
     }
 

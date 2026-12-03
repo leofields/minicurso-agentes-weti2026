@@ -40,13 +40,13 @@ class InscricaoServiceTest {
     // --- Bug #1: overbooking ---
 
     @Test
-    void naoPermiteInscricaoAlemDoNumeroDeVagas() {
+    void naoConfirmaInscricaoAlemDoNumeroDeVagas() {
         service.inscrever(ANA, OFICINA_GIT);
         service.inscrever(BRUNO, OFICINA_GIT);
 
-        assertThatThrownBy(() -> service.inscrever(CARLA, OFICINA_GIT))
-                .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("lotada");
+        // a partir do roteiro 03, a inscrição excedente vai para a lista de espera
+        assertThat(service.inscrever(CARLA, OFICINA_GIT).get("status")).isEqualTo("LISTA_ESPERA");
+        assertThat(service.vagasRestantes(atividades.findById(OFICINA_GIT).orElseThrow())).isZero();
     }
 
     @Test
@@ -153,7 +153,7 @@ class InscricaoServiceTest {
         service.inscrever(BRUNO, OFICINA_GIT);
         service.cancelar(inscricao);
 
-        assertThatCode(() -> service.inscrever(CARLA, OFICINA_GIT)).doesNotThrowAnyException();
+        assertThat(service.inscrever(CARLA, OFICINA_GIT).get("status")).isEqualTo("CONFIRMADA");
     }
 
     @Test

@@ -49,6 +49,7 @@ classDiagram
     class StatusInscricao {
         <<enumeration>>
         CONFIRMADA
+        LISTA_ESPERA
         CANCELADA
     }
     Evento "1" <-- "*" Atividade : evento
@@ -58,10 +59,11 @@ classDiagram
 
 ## Regras de inscrição (`InscricaoService.inscrever`)
 1. Participante e atividade devem existir (404).
-2. O participante não pode ter inscrição confirmada na mesma atividade (422).
-3. Limite de 4 inscrições confirmadas por participante (422).
+2. O participante não pode ter inscrição confirmada ou em espera na mesma atividade (422).
+3. Limite de 4 inscrições confirmadas (a lista de espera não conta) por participante (422).
 4. Não pode haver choque de horário com outra inscrição confirmada (422).
-5. A atividade precisa ter vaga (422).
+5. Se a atividade estiver lotada, a inscrição entra na **lista de espera** (`LISTA_ESPERA`,
+   com `posicaoNaFila`). Ao cancelar uma inscrição confirmada, a mais antiga da fila é confirmada.
 6. Carga horária: minicurso = duração; palestra = 1h; oficina = duração × 1,5.
 
 Dois intervalos `[inicio, fim)` conflitam quando `a.inicio < b.fim && b.inicio < a.fim`
@@ -77,6 +79,7 @@ Dois intervalos `[inicio, fim)` conflitam quando `a.inicio < b.fim && b.inicio <
 | GET | `/api/participantes/{id}` | 200 | 404 |
 | GET | `/api/participantes/{id}/inscricoes` | 200 | 404 |
 | POST | `/api/inscricoes` | 201 | 400, 404, 422 |
-| DELETE | `/api/inscricoes/{id}` | 204 | 404, 422 já cancelada |
+| DELETE | `/api/inscricoes/{id}` | 204 (promove o 1º da lista de espera) | 404, 422 já cancelada |
+| GET | `/api/atividades/{id}/lista-espera` | 200 (`posicao`, `participanteId`, `nome`, `dataHora`) | 404 |
 
 Erros seguem o formato *Problem Details* (RFC 9457), com a mensagem em `detail`.

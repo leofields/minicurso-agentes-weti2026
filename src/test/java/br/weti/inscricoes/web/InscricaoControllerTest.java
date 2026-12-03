@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -36,5 +37,40 @@ class InscricaoControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("CONFIRMADA"))
                 .andExpect(jsonPath("$.atividade").value("Agentes de Codificação"));
+    }
+
+    @Test
+    void regra6_endpointDaListaDeEsperaEmOrdemDeChegada() throws Exception {
+        inscrever(1, 2);
+        inscrever(2, 2);
+        inscrever(3, 2);
+
+        mvc.perform(get("/api/atividades/2/lista-espera"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].posicao").value(1))
+                .andExpect(jsonPath("$[0].participanteId").value(3))
+                .andExpect(jsonPath("$[0].nome").value("Carla Dias"));
+    }
+
+    @Test
+    void listaDeEsperaDeAtividadeInexistente() throws Exception {
+        mvc.perform(get("/api/atividades/999/lista-espera")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void cancelarRetorna204() throws Exception {
+        String corpo = mvc.perform(post("/api/inscricoes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"participanteId\": 1, \"atividadeId\": 1}"))
+                .andReturn().getResponse().getContentAsString();
+        String id = corpo.replaceAll(".*\"id\":(\\d+).*", "$1");
+
+        mvc.perform(delete("/api/inscricoes/" + id)).andExpect(status().isNoContent());
+    }
+
+    private void inscrever(long participante, long atividade) throws Exception {
+        mvc.perform(post("/api/inscricoes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"participanteId\": " + participante + ", \"atividadeId\": " + atividade + "}"))
+                .andExpect(status().isCreated());
     }
 }

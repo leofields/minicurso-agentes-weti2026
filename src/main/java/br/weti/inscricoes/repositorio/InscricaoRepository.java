@@ -10,6 +10,11 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     List<Inscricao> findByAtividadeIdAndStatus(Long atividadeId, StatusInscricao status);
 
+    List<Inscricao> findByAtividadeIdAndStatusOrderByDataHoraAscIdAsc(Long atividadeId, StatusInscricao status);
+
+    boolean existsByParticipanteIdAndAtividadeIdAndStatusIn(Long participanteId, Long atividadeId,
+                                                           List<StatusInscricao> status);
+
     List<Inscricao> findByParticipanteIdAndStatus(Long participanteId, StatusInscricao status);
 
     List<Inscricao> findByParticipanteId(Long participanteId);
